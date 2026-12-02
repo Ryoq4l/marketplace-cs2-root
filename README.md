@@ -20,97 +20,34 @@
 | [Common](https://github.com/Ryoq4l/marketplace-common) | `none` | Exception handler (локальный) |
 
 ### Инфраструктура
-- [Marketplace Infra](https://github.com/Ryoq4l/marketplace-infra) — Docker Compose, MySQL, Kafka(TBD), Steam-proxy.
+- [Marketplace Infra](https://github.com/Ryoq4l/marketplace-infra) — Docker Compose, MySQL, Steam-proxy, CI/CD.
 
 ## Требования
 - Docker Desktop (Windows/Mac) или Docker Engine (Linux)
 - Docker Compose v2
 - Git
 
-## Запуск проекта
+## Запуск и развертывание (строго через CI/CD)
 
-### Автоматический запуск
+> **Важно:** Прямой ручной запуск через `docker compose` устарел. Развертывание и запуск всего стека теперь осуществляются **строго через GitHub Actions (CI/CD)**.
 
-**Для Windows:**
-1. Скачайте скрипт: [install-and-clone.bat](https://github.com/Ryoq4l/marketplace-infra/blob/main/scripts/install-and-clone.bat) (нажмите "Raw" и сохраните файл).
-2. Нажмите на скачанный файл правой кнопкой мыши и выберите **"Запуск от имени администратора"**.
-3. Дождитесь завершения установки. Скрипт сам создаст папку `Desktop\marketplace` и склонирует туда все сервисы.
-4. **Перезагрузите компьютер** (чтобы применились настройки Java и Docker).
+### Как это работает
+1. Вы делаете `push` в ветку `main`/`master` любого из репозиториев (или в инфраструктурный репозиторий).
+2. GitHub Actions перехватывает изменения и отправляет задачу на **Self-hosted Runner**, который развернут локально на учебном ПК.
+3. Runner автоматически подставляет секреты (из GitHub Secrets) в переменные окружения, чтобы не хранить их в коде.
+4. Запускается сборка всех Docker-образов и поднятие контейнеров через `docker compose up -d --build`.
+5. Временный файл с секретами (`.env`) мгновенно удаляется после запуска, оставляя только работающие контейнеры.
 
-**Для Linux (Ubuntu/Debian):**
-1. Скачайте скрипт:
-```bash
-wget https://raw.githubusercontent.com/Ryoq4l/marketplace-infra/main/scripts/install-and-clone.sh
-```
-2.Дайте ему права на исполнение и запустите
-```bash
-chmod +x install-and-clone.sh
-sudo ./install-and-clone.sh
-```
+### Как проверить статус деплоя
+Перейдите во вкладку **Actions** инфраструктурного репозитория:
+ [https://github.com/Ryoq4l/marketplace-infra/actions](https://github.com/Ryoq4l/marketplace-infra/actions)
 
-3.Скрипт создаст папку Desktop/marketplace (или ~/marketplace), склонирует проект и настроит Docker
+Если последний запуск отмечен **зеленой галочкой**, значит проект успешно развернут на локальном ПК и готов к работе.
 
-4.Откройте Swagger UI:
-http://localhost:8080/swagger-ui.html
+### Просмотр API (Swagger UI)
+После успешного деплоя все сервисы доступны локально. Откройте в браузере:
+**http://localhost:8080/swagger-ui.html**
 
-### Ручной запуск
-Если вы предпочитаете контролировать каждый шаг, установите Docker и Git вручную. Затем выполните:
-
-**Для Windows:**
-```bash
-# 1. Переходим на Рабочий стол и создаем папку
-cd $HOME\Desktop
-mkdir marketplace
-cd marketplace
-
-# 2. Клонируем все репозитории
-git clone https://github.com/Ryoq4l/marketplace-infra.git
-git clone https://github.com/Ryoq4l/marketplace-eureka.git
-git clone https://github.com/Ryoq4l/marketplace-auth.git
-git clone https://github.com/Ryoq4l/marketplace-wallet.git
-git clone https://github.com/Ryoq4l/marketplace-catalog.git
-git clone https://github.com/Ryoq4l/marketplace-order.git
-git clone https://github.com/Ryoq4l/marketplace-gateway.git
-git clone https://github.com/Ryoq4l/marketplace-common.git
-
-# 3. Запускаем проект
-cd marketplace-infra
-docker compose up -d --build
-```
-**Для Linux (Ubuntu/Debian):**
-```bash
-# 1. Переходим на Рабочий стол и создаем папку
-cd ~/Desktop
-mkdir marketplace
-cd marketplace
-
-# 2. Клонируем все репозитории
-git clone https://github.com/Ryoq4l/marketplace-infra.git
-git clone https://github.com/Ryoq4l/marketplace-eureka.git
-git clone https://github.com/Ryoq4l/marketplace-auth.git
-git clone https://github.com/Ryoq4l/marketplace-wallet.git
-git clone https://github.com/Ryoq4l/marketplace-catalog.git
-git clone https://github.com/Ryoq4l/marketplace-order.git
-git clone https://github.com/Ryoq4l/marketplace-gateway.git
-git clone https://github.com/Ryoq4l/marketplace-common.git
-
-# 3. Запускаем проект
-cd marketplace-infra
-docker compose up -d --build
-```
-4. Откройте Swagger UI: http://localhost:8080/swagger-ui.html
-
-### Постустановка
-1.Запустите Docker Desktop (на Windows) или убедитесь, что Docker работает (на Linux)
-2.Перейдите в папку с проектом:
-```bash
-cd Desktop/marketplace/marketplace-infra   # Windows
-cd ~/Desktop/marketplace/marketplace-infra  # Linux
-```
-3.Запустите сборку:
-```bash
-docker compose up -d --build
-```
 ## API Endpoints (через Gateway)
 - `GET /api/v1/items` — каталог скинов
 - `POST /api/v1/orders` — создание заказа
@@ -119,13 +56,12 @@ docker compose up -d --build
 
 ## Стек технологий
 
-    Java 21
-    Spring Boot 4.1
-    Spring Cloud (Eureka, Gateway, OpenFeign)
-    Spring Data JPA / Hibernate
-    MySQL 8.4
-    Docker / Docker Compose
-    JWT / OAuth2 (Steam)
-    Swagger / OpenAPI 3
-
-
+- **Java 21**
+- **Spring Boot 4.1**
+- **Spring Cloud** (Eureka, Gateway, OpenFeign)
+- **Spring Data JPA / Hibernate**
+- **MySQL 8.4**
+- **Docker / Docker Compose**
+- **JWT / OAuth2 (Steam)**
+- **Swagger / OpenAPI 3**
+- **GitHub Actions (CI/CD)** + **Self-hosted Runner**
