@@ -32,9 +32,9 @@ set RUNNER_DIR=%USERPROFILE%\actions-runner
 if not exist "%RUNNER_DIR%" mkdir "%RUNNER_DIR%"
 cd /d "%RUNNER_DIR%"
 
-:: Скачиваем последнюю версию runner (v2.329.0)
+:: Скачиваем последнюю версию runner (v2.339.0)
 echo Скачивание runner...
-powershell -Command "Invoke-WebRequest -Uri https://github.com/actions/runner/releases/download/v2.329.0/actions-runner-win-x64-2.329.0.zip -OutFile actions-runner.zip"
+powershell -Command "Invoke-WebRequest -Uri https://github.com/actions/runner/releases/download/v2.339.0/actions-runner-win-x64-2.339.0.zip -OutFile actions-runner.zip"
 powershell -Command "Expand-Archive -Path actions-runner.zip -DestinationPath . -Force"
 del actions-runner.zip
 

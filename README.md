@@ -117,8 +117,8 @@ docker compose up -d --build
 
 ### Вариант 4 — CI/CD (self-hosted runner)
 
-1. `windows_start.bat` (Windows) или `linux_start.sh` (Linux) устанавливает Git, JDK 21, Maven, Docker и скачивает Actions Runner в `~/actions-runner`.
-2. Runner регистрируется для репозитория `marketplace-infra` с токеном из **Settings → Actions → Runners → New self-hosted runner**.
+1. `windows_start.bat` (Windows) или `linux_start.sh` (Linux) устанавливает Git, JDK 21, Maven, Docker и скачивает Actions Runner v2.339.0 в `~/actions-runner`.
+2. Быстрая настройка и установка раннера как службы на Windows: запустить от администратора `setup_runner.bat` (токен можно передать аргументом или ввести по запросу). Токен берётся в **Settings → Actions → Runners → New self-hosted runner** репозитория `marketplace-infra`.
 3. Push в `main`/`master` запускает `.github/workflows/deploy.yml`: workflow берёт секреты из GitHub Actions secrets, создаёт временный `.env`, выполняет `docker compose up -d --build` и удаляет `.env`.
 4. Статус деплоя: [Actions marketplace-infra](https://github.com/Ryoq4l/marketplace-infra/actions).
 
@@ -253,7 +253,7 @@ sequenceDiagram
     O->>C: POST /items/{id}/sold?buyerId=
     C->>DB: listing.status = SOLD, owner = buyer, item.status = INVENTORY
     O->>W: POST /user/withdraw (amount, dealId)
-    W->>DB: available_balance -= amount; transaction WITHDRAW
+    W->>DB: available_balance -= amount, transaction WITHDRAW
     W-->>O: WalletResponse
     O-->>B: 200 OK
 ```
@@ -302,7 +302,7 @@ sequenceDiagram
     O->>C: GET /items/user-item/{id} (снимок предмета)
     O->>DB: INSERT order (seller = user, buyer = system)
     O->>W: POST /user/deposit (buyoutPrice, dealId)
-    W->>DB: available_balance += amount; transaction DEPOSIT
+    W->>DB: available_balance += amount, transaction DEPOSIT
     O-->>B: 200 OK
 ```
 

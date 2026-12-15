@@ -31,10 +31,10 @@ RUNNER_DIR="$REAL_HOME/actions-runner"
 mkdir -p "$RUNNER_DIR"
 cd "$RUNNER_DIR"
 
-echo "Скачивание Runner (v2.329.0)..."
-curl -o actions-runner-linux-x64-2.329.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.329.0/actions-runner-linux-x64-2.329.0.tar.gz
-tar xzf ./actions-runner-linux-x64-2.329.0.tar.gz
-rm actions-runner-linux-x64-2.329.0.tar.gz
+echo "Скачивание Runner (v2.339.0)..."
+curl -o actions-runner-linux-x64-2.339.0.tar.gz -L https://github.com/actions/runner/releases/download/v2.339.0/actions-runner-linux-x64-2.339.0.tar.gz
+tar xzf ./actions-runner-linux-x64-2.339.0.tar.gz
+rm actions-runner-linux-x64-2.339.0.tar.gz
 
 # Даем права пользователю
 chown -R "$REAL_USER:$REAL_USER" "$RUNNER_DIR"
